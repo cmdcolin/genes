@@ -49,7 +49,7 @@ export const organisms: Organism[] = [
       contact = '',
       date = '',
     ]) => ({
-      href: `https://www.arabidopsis.org/servlets/TairObject?type=gene_class_symbol&id=${id}`,
+      href: `https://www.arabidopsis.org/genesymbol?key=${id}`,
       cells: [symbol, name, type, contact, date],
     }),
   },

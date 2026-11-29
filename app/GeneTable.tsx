@@ -1,10 +1,39 @@
 'use client'
 
-import { useDeferredValue, useMemo, useState } from 'react'
+import { useDeferredValue, useEffect, useMemo, useState } from 'react'
 import type { GeneRow } from './organisms'
 
 const PAGE_SIZE = 1000
 const WEIRD_ENOUGH = 6
+
+const collator = new Intl.Collator('en', {
+  numeric: true,
+  sensitivity: 'base',
+})
+
+function readUrlState() {
+  const params = new URLSearchParams(window.location.search)
+  return {
+    query: params.get('q') ?? '',
+    weirdFirst: params.get('sort') !== 'az',
+  }
+}
+
+function writeUrlState(query: string, weirdFirst: boolean) {
+  const params = new URLSearchParams()
+  if (query) {
+    params.set('q', query)
+  }
+  if (!weirdFirst) {
+    params.set('sort', 'az')
+  }
+  const search = params.toString()
+  window.history.replaceState(
+    null,
+    '',
+    `${window.location.pathname}${search ? `?${search}` : ''}`,
+  )
+}
 
 export default function GeneTable({
   columns,
@@ -18,6 +47,13 @@ export default function GeneTable({
   const [pick, setPick] = useState<GeneRow>()
   const [weirdFirst, setWeirdFirst] = useState(true)
   const search = useDeferredValue(query.trim().toLowerCase())
+
+  useEffect(() => {
+    const initial = readUrlState()
+    setQuery(initial.query)
+    setWeirdFirst(initial.weirdFirst)
+  }, [])
+
   const indexed = useMemo(
     () =>
       rows.map(row => ({ row, haystack: row.cells.join('\t').toLowerCase() })),
@@ -26,8 +62,10 @@ export default function GeneTable({
   const ordered = useMemo(
     () =>
       weirdFirst
-        ? [...indexed].sort((a, b) => b.row.weirdness - a.row.weirdness)
-        : indexed,
+        ? indexed
+        : [...indexed].sort((a, b) =>
+            collator.compare(a.row.cells[0] ?? '', b.row.cells[0] ?? ''),
+          ),
     [indexed, weirdFirst],
   )
   const matches = useMemo(
@@ -54,6 +92,7 @@ export default function GeneTable({
           onChange={event => {
             setQuery(event.target.value)
             setLimit(PAGE_SIZE)
+            writeUrlState(event.target.value, weirdFirst)
           }}
         />
         <button
@@ -69,8 +108,10 @@ export default function GeneTable({
           aria-label="Sort order"
           value={weirdFirst ? 'weird' : 'alpha'}
           onChange={event => {
-            setWeirdFirst(event.target.value === 'weird')
+            const nextWeirdFirst = event.target.value === 'weird'
+            setWeirdFirst(nextWeirdFirst)
             setLimit(PAGE_SIZE)
+            writeUrlState(query, nextWeirdFirst)
           }}
         >
           <option value="weird">Weirdest first</option>

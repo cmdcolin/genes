@@ -58,7 +58,7 @@ h1 {
 }
 
 .organisms li {
-  margin-bottom: 4px;
+  margin-bottom: 10px;
 }
 
 .toolbar {
@@ -129,4 +129,9 @@ tbody tr:nth-child(even) {
   display: flex;
   gap: 8px;
   margin-top: 12px;
+}
+
+.examples {
+  color: var(--muted);
+  font-style: italic;
 }

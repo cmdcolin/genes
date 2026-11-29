@@ -1,6 +1,6 @@
 import fs from 'fs'
 import path from 'path'
-import { weirdnessScorer } from './weirdness'
+import { stableShuffleKey, weirdnessScorer } from './weirdness'
 
 interface ParsedRow {
   href: string
@@ -128,15 +128,34 @@ function parseRows(organism: Organism) {
     )
 }
 
-let scoreWeirdness: ((name: string) => number) | undefined
+function readEnglishWords() {
+  return new Set(
+    fs
+      .readFileSync(
+        path.join(process.cwd(), 'data', 'english_words.txt'),
+        'utf8',
+      )
+      .split('\n'),
+  )
+}
+
+let scoreWeirdness: ((symbol: string, name: string) => number) | undefined
 
 export function readRows(organism: Organism): GeneRow[] {
   scoreWeirdness ??= weirdnessScorer(
     organisms.flatMap(other => parseRows(other).map(row => row.cells[1] ?? '')),
+    readEnglishWords(),
   )
   const score = scoreWeirdness
-  return parseRows(organism).map(row => ({
-    ...row,
-    weirdness: Math.round(score(row.cells[1] ?? '') * 100) / 100,
-  }))
+  return parseRows(organism)
+    .map(row => ({
+      ...row,
+      weirdness:
+        Math.round(score(row.cells[0] ?? '', row.cells[1] ?? '') * 100) / 100,
+    }))
+    .sort(
+      (a, b) =>
+        b.weirdness - a.weirdness ||
+        stableShuffleKey(a.href) - stableShuffleKey(b.href),
+    )
 }

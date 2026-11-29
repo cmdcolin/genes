@@ -14,13 +14,15 @@ bulk downloaded lots of genes
   plain English words that rarely appear in other gene names score high, and
   names full of words like protein, domain or kinase score low.
   `data/english_words.txt` holds the dictionary words that appear in the gene
-  lists. Rebuild it with `python3 scripts/english_words.py` after updating them
+  lists. Rebuild it with `python3 scripts/english_words.py` after updating them.
+  Genes named after their sequence position, like `F15D3.4`, score zero
 
 ## Develop
 
 ```
 pnpm install
 pnpm dev
+pnpm test
 ```
 
 Pushing to `main` builds the site and deploys it to GitHub Pages

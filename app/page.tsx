@@ -12,17 +12,27 @@ export default function Page() {
         the uniquely interesting gene symbols and names.
       </p>
       <ul className="organisms">
-        {organisms.map(organism => (
-          <li key={organism.slug}>
-            <Link href={`/${organism.slug}`}>
-              <i>{organism.species}</i> genes ({organism.source})
-            </Link>{' '}
-            <span className="count">
-              {readRows(organism).length.toLocaleString()} genes
-              {organism.note ? ` · ${organism.note}` : ''}
-            </span>
-          </li>
-        ))}
+        {organisms.map(organism => {
+          const rows = readRows(organism)
+          return (
+            <li key={organism.slug}>
+              <Link href={`/${organism.slug}`}>
+                <i>{organism.species}</i> genes ({organism.source})
+              </Link>{' '}
+              <span className="count">
+                {rows.length.toLocaleString()} genes
+                {organism.note ? ` · ${organism.note}` : ''}
+              </span>
+              <div className="examples">
+                e.g.{' '}
+                {rows
+                  .slice(0, 5)
+                  .map(row => row.cells[1])
+                  .join(', ')}
+              </div>
+            </li>
+          )
+        })}
       </ul>
       <p>
         <a href="https://github.com/cmdcolin/genes">GitHub</a> · continued from{' '}

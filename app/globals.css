@@ -74,6 +74,7 @@ h1 {
 }
 
 input,
+select,
 button {
   font: inherit;
   color: inherit;

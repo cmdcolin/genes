@@ -4,6 +4,7 @@ import { useDeferredValue, useMemo, useState } from 'react'
 import type { GeneRow } from './organisms'
 
 const PAGE_SIZE = 1000
+const WEIRD_ENOUGH = 6
 
 export default function GeneTable({
   columns,
@@ -15,16 +16,30 @@ export default function GeneTable({
   const [query, setQuery] = useState('')
   const [limit, setLimit] = useState(PAGE_SIZE)
   const [pick, setPick] = useState<GeneRow>()
+  const [weirdFirst, setWeirdFirst] = useState(true)
   const search = useDeferredValue(query.trim().toLowerCase())
-  const haystacks = useMemo(
-    () => rows.map(row => row.cells.join('\t').toLowerCase()),
+  const indexed = useMemo(
+    () =>
+      rows.map(row => ({ row, haystack: row.cells.join('\t').toLowerCase() })),
     [rows],
+  )
+  const ordered = useMemo(
+    () =>
+      weirdFirst
+        ? [...indexed].sort((a, b) => b.row.weirdness - a.row.weirdness)
+        : indexed,
+    [indexed, weirdFirst],
   )
   const matches = useMemo(
     () =>
-      search ? rows.filter((_, idx) => haystacks[idx].includes(search)) : rows,
-    [rows, haystacks, search],
+      (search
+        ? ordered.filter(({ haystack }) => haystack.includes(search))
+        : ordered
+      ).map(({ row }) => row),
+    [ordered, search],
   )
+  const weirdest = matches.filter(row => row.weirdness >= WEIRD_ENOUGH)
+  const candidates = weirdest.length > 0 ? weirdest : matches
   const shown = matches.slice(0, limit)
 
   return (
@@ -45,11 +60,22 @@ export default function GeneTable({
           type="button"
           disabled={matches.length === 0}
           onClick={() =>
-            setPick(matches[Math.floor(Math.random() * matches.length)])
+            setPick(candidates[Math.floor(Math.random() * candidates.length)])
           }
         >
           Random gene
         </button>
+        <select
+          aria-label="Sort order"
+          value={weirdFirst ? 'weird' : 'alpha'}
+          onChange={event => {
+            setWeirdFirst(event.target.value === 'weird')
+            setLimit(PAGE_SIZE)
+          }}
+        >
+          <option value="weird">Weirdest first</option>
+          <option value="alpha">A–Z</option>
+        </select>
         <span className="count">
           {matches.length === rows.length
             ? `${rows.length.toLocaleString()} genes`

@@ -1,9 +1,14 @@
 import fs from 'fs'
 import path from 'path'
+import { weirdnessScorer } from './weirdness'
 
-export interface GeneRow {
+interface ParsedRow {
   href: string
   cells: string[]
+}
+
+export interface GeneRow extends ParsedRow {
+  weirdness: number
 }
 
 export interface Organism {
@@ -14,7 +19,7 @@ export interface Organism {
   note: string
   file: string
   columns: string[]
-  toRow: (fields: string[]) => GeneRow
+  toRow: (fields: string[]) => ParsedRow
 }
 
 function symbolAndName(link: (id: string) => string) {
@@ -111,7 +116,7 @@ export function findOrganism(slug: string) {
   return organisms.find(organism => organism.slug === slug)
 }
 
-export function readRows(organism: Organism) {
+function parseRows(organism: Organism) {
   return fs
     .readFileSync(path.join(process.cwd(), 'data', organism.file), 'utf8')
     .split('\n')
@@ -121,4 +126,17 @@ export function readRows(organism: Organism) {
         line.split('\t').map(field => (field === '""' ? '' : field)),
       ),
     )
+}
+
+let scoreWeirdness: ((name: string) => number) | undefined
+
+export function readRows(organism: Organism): GeneRow[] {
+  scoreWeirdness ??= weirdnessScorer(
+    organisms.flatMap(other => parseRows(other).map(row => row.cells[1] ?? '')),
+  )
+  const score = scoreWeirdness
+  return parseRows(organism).map(row => ({
+    ...row,
+    weirdness: Math.round(score(row.cells[1] ?? '') * 100) / 100,
+  }))
 }

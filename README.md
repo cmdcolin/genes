@@ -10,6 +10,11 @@ bulk downloaded lots of genes
 - `app/organisms.ts` describes each organism: data file, columns and link format
 - `app/[organism]/page.tsx` renders every organism page from that config
 - `scripts/` has the download and cleanup scripts used to make the data
+- `app/weirdness.ts` ranks names so the odd ones come first: names made of
+  plain English words that rarely appear in other gene names score high, and
+  names full of words like protein, domain or kinase score low.
+  `data/english_words.txt` holds the dictionary words that appear in the gene
+  lists. Rebuild it with `python3 scripts/english_words.py` after updating them
 
 ## Develop
 

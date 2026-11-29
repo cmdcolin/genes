@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { stableShuffleKey, weirdnessScorer } from './weirdness'
+import { isUnnamed, stableShuffleKey, weirdnessScorer } from './weirdness'
 
 const names = [
   'tinman',
@@ -42,5 +42,25 @@ describe('stableShuffleKey', () => {
   it('is deterministic and spreads similar inputs apart', () => {
     expect(stableShuffleKey('abc')).toBe(stableShuffleKey('abc'))
     expect(stableShuffleKey('abc')).not.toBe(stableShuffleKey('abd'))
+  })
+})
+
+describe('isUnnamed', () => {
+  it('flags placeholder IDs and sequence-named genes', () => {
+    expect(isUnnamed('zgc:92242', 'zgc:92242')).toBe(true)
+    expect(
+      isUnnamed('si:ch211-215j19.5p', 'si:ch211-215j19.5, pseudogene'),
+    ).toBe(true)
+    expect(isUnnamed('F15D3.4', 'SERPIN domain-containing protein')).toBe(true)
+    expect(isUnnamed('Mut1446', 'Mut1446')).toBe(true)
+    expect(isUnnamed('anon-72ABe', 'anon-72ABe')).toBe(true)
+  })
+
+  it('keeps real names, including ones without a full name', () => {
+    expect(isUnnamed('tin', 'tinman')).toBe(false)
+    expect(isUnnamed('amanda', 'amanda')).toBe(false)
+    expect(isUnnamed('FLU', '')).toBe(false)
+    expect(isUnnamed('mot-28', 'mottled 28')).toBe(false)
+    expect(isUnnamed('HTB', 'Histone H2B')).toBe(false)
   })
 })

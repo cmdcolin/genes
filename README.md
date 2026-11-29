@@ -15,7 +15,8 @@ bulk downloaded lots of genes
   names full of words like protein, domain or kinase score low.
   `data/english_words.txt` holds the dictionary words that appear in the gene
   lists. Rebuild it with `python3 scripts/english_words.py` after updating them.
-  Genes named after their sequence position, like `F15D3.4`, score zero
+  Genes known only by an ID or sequence position, like `zgc:92242` or
+  `F15D3.4`, are left off the site but stay in the data files
 
 ## Develop
 

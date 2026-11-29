@@ -1,5 +1,6 @@
 const technicalSuffix = /(ase|ine|ide|yl|ol|ate|ose|ene|one|oid)$/
 const sequenceName = /^[A-Za-z0-9]+\.\d+[a-z]?$/
+const placeholderPrefix = /^(si|zgc|wu|im|xx):/
 
 function words(text: string) {
   return text.toLowerCase().match(/[a-z]+/g) ?? []
@@ -30,6 +31,15 @@ export function weirdnessScorer(names: string[], english: Set<string>) {
           meaningful.length -
           0.3 * Math.max(0, meaningful.length - 3)
   }
+}
+
+export function isUnnamed(symbol: string, name: string) {
+  const remainder = name.split(symbol).join(' ')
+  return (
+    sequenceName.test(symbol) ||
+    placeholderPrefix.test(symbol) ||
+    (/[\d:]/.test(symbol) && !/[a-z]{3,}/i.test(remainder))
+  )
 }
 
 export function stableShuffleKey(text: string) {

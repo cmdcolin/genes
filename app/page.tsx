@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { organisms, readRows } from './organisms'
+import { organisms, readGenes } from './organisms'
 
 export default function Page() {
   return (
@@ -13,7 +13,7 @@ export default function Page() {
       </p>
       <ul className="organisms">
         {organisms.map(organism => {
-          const rows = readRows(organism)
+          const { rows } = readGenes(organism)
           return (
             <li key={organism.slug}>
               <Link href={`/${organism.slug}`}>

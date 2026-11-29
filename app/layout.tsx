@@ -1,21 +1,33 @@
-import Link from "next/link";
+import Link from 'next/link'
+import { organisms } from './organisms'
+import './globals.css'
 
 export const metadata = {
-  title: "Gene nomenclature",
-  description: "For various organisms",
-};
+  title: {
+    default: 'Interesting gene names',
+    template: '%s · Interesting gene names',
+  },
+  description: 'Unusual gene symbols and names from model organism databases',
+}
 
 export default function RootLayout({
   children,
 }: {
-  children: React.ReactNode;
+  children: React.ReactNode
 }) {
   return (
     <html lang="en">
       <body>
-        <Link href="/">Home</Link>
-        {children}
+        <nav>
+          <Link href="/">Home</Link>
+          {organisms.map(organism => (
+            <Link key={organism.slug} href={`/${organism.slug}`}>
+              {organism.source.split('/')[0]}
+            </Link>
+          ))}
+        </nav>
+        <main>{children}</main>
       </body>
     </html>
-  );
+  )
 }

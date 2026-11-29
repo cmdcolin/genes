@@ -14,7 +14,9 @@ bulk downloaded lots of genes
 ## Develop
 
 ```
-yarn
-yarn dev
-yarn deploy
+pnpm install
+pnpm dev
 ```
+
+Pushing to `main` builds the site and deploys it to GitHub Pages
+(`.github/workflows/deploy.yml`)
